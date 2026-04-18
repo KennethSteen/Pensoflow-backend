@@ -1,24 +1,25 @@
 const express = require("express");
 const path = require("path");
 const bodyParser = require("body-parser");
+const cors = require("cors");
 
 const optimize = require("./calculations/optimering");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
-app.use(bodyParser.json());
+// CORS – tillad frontend på pensoflow.dk
+app.use(cors({
+  origin: "https://pensoflow.dk"
+}));
 
-// Frontend (public folder) – bruges ikke på Render, men gør ikke skade
+app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-// API endpoint til optimering
 app.post("/api/optimize", (req, res) => {
   try {
-    const profile = req.body;  // ← Brug input direkte
+    const profile = req.body;
     const result = optimize(profile);
-
     res.json(result);
   } catch (err) {
     console.error("Fejl i optimering:", err);
@@ -26,7 +27,6 @@ app.post("/api/optimize", (req, res) => {
   }
 });
 
-// Start server
 app.listen(PORT, () => {
   console.log(`Server kører på port ${PORT}`);
 });
